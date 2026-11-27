@@ -1,0 +1,73 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  }
+
+  body {
+    background-color: #FFFDF5;
+    color: #171717;
+    overflow-x: hidden;
+  }
+
+  ::selection {
+    background-color: #FFD43B;
+    color: #171717;
+  }
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #FFFDF5;
+}
+::-webkit-scrollbar-thumb {
+  background: #E8E4D8;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #171717;
+}
+
+/* Editorial & Brutalist Utility Classes */
+.editorial-title {
+  font-family: 'Space Grotesk', sans-serif;
+  letter-spacing: -0.035em;
+  line-height: 0.95;
+}
+
+.brut-shadow {
+  box-shadow: 4px 4px 0px #171717;
+}
+
+.brut-shadow-sm {
+  box-shadow: 2px 2px 0px #171717;
+}
+
+.brut-shadow-lg {
+  box-shadow: 8px 8px 0px #171717;
+}
+
+.brut-shadow-yellow {
+  box-shadow: 4px 4px 0px #FFD43B;
+}
+
+.brut-button {
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.brut-button:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0px #171717;
+}
+
+.brut-button:active {
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0px #171717;
+}
