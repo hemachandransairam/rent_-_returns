@@ -10,7 +10,8 @@ import {
   DollarSign, 
   Clock, 
   ChevronRight,
-  Heart
+  Heart,
+  ShoppingBag
 } from 'lucide-react';
 import { useStore } from '../store/useStore';
 
@@ -19,14 +20,15 @@ export const ProductModal: React.FC = () => {
     selectedProduct, 
     setSelectedProduct, 
     addBooking, 
+    addToCart,
     user, 
     favourites, 
     toggleFavourite,
     openAuthModal,
-    openDashboardModal
+    openDashboardModal,
+    setCurrentView
   } = useStore();
 
-  // Booking date picker states
   const todayStr = new Date().toISOString().split('T')[0];
   const nextWeek = new Date(Date.now() + 3 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
 
@@ -37,7 +39,7 @@ export const ProductModal: React.FC = () => {
 
   if (!selectedProduct) return null;
 
-  // Calculate rental duration in days
+  // Calculate rental duration
   const startD = new Date(startDate);
   const endD = new Date(endDate);
   const diffTime = Math.max(endD.getTime() - startD.getTime(), 0);
@@ -46,24 +48,19 @@ export const ProductModal: React.FC = () => {
   // Pricing calculations
   const rentalSubtotal = totalDays * selectedProduct.dailyPrice;
   const securityDeposit = selectedProduct.securityDeposit;
-  const serviceFee = Math.round(rentalSubtotal * 0.1); // 10% platform fee
+  const serviceFee = Math.round(rentalSubtotal * 0.1);
   const grandTotal = rentalSubtotal + securityDeposit + serviceFee;
 
   const isFavourited = favourites.includes(selectedProduct.id);
 
   const handleBookNow = () => {
-    if (!user) {
-      openAuthModal('signup');
-      return;
-    }
-
     addBooking({
       productId: selectedProduct.id,
       productTitle: selectedProduct.title,
       productImage: selectedProduct.images[0],
       category: selectedProduct.category,
-      renterId: user.id,
-      renterName: user.name,
+      renterId: user ? user.id : 'usr-current-user',
+      renterName: user ? user.name : 'Devika Krishnan',
       lenderId: selectedProduct.lenderId,
       lenderName: selectedProduct.lenderName,
       startDate,
@@ -89,7 +86,7 @@ export const ProductModal: React.FC = () => {
           <div className="flex items-center gap-2">
             <span className="w-2.5 h-2.5 bg-[#FFD43B]"></span>
             <span className="text-xs font-black uppercase tracking-wider text-[#FFD43B]">
-              Rental Product Specification
+              Rent &amp; Returns Product Specification
             </span>
           </div>
           <button
@@ -103,7 +100,7 @@ export const ProductModal: React.FC = () => {
           </button>
         </div>
 
-        {/* Modal Body: Scrollable */}
+        {/* Modal Body */}
         <div className="overflow-y-auto p-4 sm:p-6 space-y-6">
           
           {bookingSuccess ? (
@@ -113,11 +110,11 @@ export const ProductModal: React.FC = () => {
                 <Check className="w-10 h-10 stroke-[3]" />
               </div>
               <h3 className="editorial-title text-3xl font-black text-[#171717] mb-2">
-                Booking Request Confirmed!
+                Rental Booking Confirmed!
               </h3>
               <p className="text-sm text-[#777777] max-w-md mx-auto mb-6">
-                Your reservation for <strong>{selectedProduct.title}</strong> has been logged. 
-                The lender <strong>{selectedProduct.lenderName}</strong> has been notified for handover.
+                Your reservation for <strong>{selectedProduct.title}</strong> has been confirmed. 
+                Refundable security deposit is held securely in escrow.
               </p>
 
               <div className="max-w-sm mx-auto bg-[#FFF8DB] p-4 border border-[#171717] text-left text-xs space-y-1.5 mb-6">
@@ -131,25 +128,35 @@ export const ProductModal: React.FC = () => {
                 </div>
                 <div className="flex justify-between text-[#777777]">
                   <span>Refundable Deposit:</span>
-                  <span>₹{securityDeposit} (Returned after handover)</span>
+                  <span>₹{securityDeposit} (Released upon return inspection)</span>
                 </div>
               </div>
 
-              <div className="flex items-center justify-center gap-4">
+              <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
                 <button
                   onClick={() => {
                     setSelectedProduct(null);
                     setBookingSuccess(false);
-                    openDashboardModal();
+                    setCurrentView('orders');
                   }}
                   className="px-6 py-3 bg-[#171717] text-[#FFD43B] font-black text-xs uppercase tracking-wider border-2 border-[#171717] brut-shadow-sm"
                 >
-                  View in My Renter Dashboard
+                  View in Returns &amp; Bookings
+                </button>
+                <button
+                  onClick={() => {
+                    setSelectedProduct(null);
+                    setBookingSuccess(false);
+                    setCurrentView('marketplace');
+                  }}
+                  className="px-6 py-3 bg-[#FFD43B] text-[#171717] font-black text-xs uppercase tracking-wider border-2 border-[#171717]"
+                >
+                  Continue Browsing Marketplace
                 </button>
               </div>
             </div>
           ) : (
-            /* Product Details & Booking Split */
+            /* Product Details & Booking Split (Amazon Style Product View) */
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
               
               {/* Left Column: Gallery & Description (7 cols) */}
@@ -201,7 +208,7 @@ export const ProductModal: React.FC = () => {
                     </span>
                   </div>
 
-                  <h2 className="editorial-title text-2xl sm:text-3xl font-black text-[#171717] mb-3">
+                  <h2 className="editorial-title text-2xl sm:text-3xl font-black text-[#171717] mb-2">
                     {selectedProduct.title}
                   </h2>
 
@@ -212,7 +219,7 @@ export const ProductModal: React.FC = () => {
                   {/* Included Features */}
                   <div className="mb-6">
                     <h4 className="text-xs font-black uppercase tracking-wider text-[#171717] mb-2.5">
-                      Included Accessories & Specs:
+                      Included Accessories &amp; Specs:
                     </h4>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                       {selectedProduct.features.map((feat, i) => (
@@ -242,7 +249,7 @@ export const ProductModal: React.FC = () => {
                           </span>
                         </div>
                         <p className="text-[11px] text-[#777777]">
-                          Member since 2024 • Fast response rate (under 15 mins)
+                          Member since 2024 • Response time under 15 mins
                         </p>
                       </div>
                     </div>
@@ -262,7 +269,7 @@ export const ProductModal: React.FC = () => {
 
               </div>
 
-              {/* Right Column: Availability & Instant Calculator (5 cols) */}
+              {/* Right Column: Amazon Buy-Box */}
               <div className="lg:col-span-5">
                 
                 <div className="bg-white border-2 border-[#171717] p-5 brut-shadow">
@@ -332,17 +339,30 @@ export const ProductModal: React.FC = () => {
                     </div>
                   </div>
 
-                  {/* Instant Book CTA */}
-                  <button
-                    onClick={handleBookNow}
-                    className="w-full brut-button py-3.5 bg-[#FFD43B] hover:bg-[#F5C82A] text-[#171717] font-black text-xs uppercase tracking-wider border-2 border-[#171717] brut-shadow-sm flex items-center justify-center gap-2 mb-3"
-                  >
-                    <span>Request to Rent ({totalDays} Days)</span>
-                    <ChevronRight className="w-4 h-4 stroke-[3]" />
-                  </button>
+                  {/* Dual Action Buttons: Rent Now & Add to Bag (Amazon Style) */}
+                  <div className="space-y-2 mb-3">
+                    <button
+                      onClick={handleBookNow}
+                      className="w-full brut-button py-3.5 bg-[#FFD43B] hover:bg-[#F5C82A] text-[#171717] font-black text-xs uppercase tracking-wider border-2 border-[#171717] brut-shadow-sm flex items-center justify-center gap-2"
+                    >
+                      <span>Rent Now ({totalDays} Days)</span>
+                      <ChevronRight className="w-4 h-4 stroke-[3]" />
+                    </button>
+
+                    <button
+                      onClick={() => {
+                        addToCart(selectedProduct, totalDays);
+                        setSelectedProduct(null);
+                      }}
+                      className="w-full py-2.5 bg-white hover:bg-[#FFF8DB] text-[#171717] font-bold text-xs border-2 border-[#171717] flex items-center justify-center gap-2"
+                    >
+                      <ShoppingBag className="w-4 h-4" />
+                      <span>Add to Rental Bag</span>
+                    </button>
+                  </div>
 
                   <p className="text-[10px] text-center text-[#777777] font-medium">
-                    You won't be charged until the lender accepts your request. Deposit is 100% refundable upon return.
+                    Deposit is 100% refundable upon safe return. Handover signed via time-stamped inspection photos.
                   </p>
 
                 </div>

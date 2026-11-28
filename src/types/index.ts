@@ -1,4 +1,5 @@
 export type UserRole = 'lender' | 'renter';
+export type AppView = 'landing' | 'marketplace' | 'orders';
 
 export interface UserProfile {
   id: string;
@@ -40,6 +41,7 @@ export interface Product {
   dailyPrice: number;
   weeklyPrice?: number;
   monthlyPrice?: number;
+  retailPrice?: number; // M.R.P. for Amazon-style "Save 99% vs buying" comparison
   securityDeposit: number;
   location: string;
   city: string;
@@ -52,9 +54,23 @@ export interface Product {
   lenderRating: number;
   lenderReviewCount: number;
   isAvailable: boolean;
+  instantBook?: boolean;
   minRentalDays: number;
   maxRentalDays: number;
-  badge?: string;
+  badge?: string; // 'R&R Choice' | 'Best Seller' | 'Popular' | 'Trending'
+  rentedThisMonth?: number;
+}
+
+export interface CartItem {
+  id: string;
+  product: Product;
+  startDate: string;
+  endDate: string;
+  days: number;
+  subtotal: number;
+  deposit: number;
+  serviceFee: number;
+  total: number;
 }
 
 export type BookingStatus = 
