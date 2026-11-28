@@ -12,8 +12,12 @@ import { TrustSafety } from './components/TrustSafety';
 import { FinalCTA } from './components/FinalCTA';
 import { Footer } from './components/Footer';
 
-// OLX-Style Marketplace Component (Matches user screenshot: 2-row category grid, search, recommendations feed, floating + Post Ad button)
+// Renter UI Component: OLX-Style Marketplace (Matches user screenshot: 2-row category grid, search, recommendations feed, floating + Post Ad button)
 import { OLXMarketplaceView } from './components/marketplace/OLXMarketplaceView';
+
+// Dedicated Lender UI Component: Owner Studio Hub (Analytics, Inventory Manager, Incoming Requests, Escrow Returns)
+import { LenderHubView } from './components/lender/LenderHubView';
+
 import { MarketplaceNavbar } from './components/marketplace/MarketplaceNavbar';
 import { MarketplaceOrdersView } from './components/marketplace/MarketplaceOrdersView';
 import { MarketplaceCartModal } from './components/marketplace/MarketplaceCartModal';
@@ -26,7 +30,7 @@ import { DashboardModal } from './components/DashboardModal';
 import { ListProductModal } from './components/ListProductModal';
 
 export const App: React.FC = () => {
-  const { currentView } = useStore();
+  const { currentView, activeRole } = useStore();
 
   return (
     <div className="min-h-screen bg-[#FFFDF5] text-[#171717] flex flex-col selection:bg-[#FFD43B] selection:text-[#171717]">
@@ -48,10 +52,16 @@ export const App: React.FC = () => {
         </>
       )}
 
-      {/* 2. POST-LOGIN MARKETPLACE: Matches uploaded image (OLX-Style 2-row icons, feed, + Post Ad button) */}
+      {/* 2. POST-LOGIN: SEPARATE UIs FOR LENDER AND RENTER */}
       {currentView === 'marketplace' && (
         <main className="flex-1">
-          <OLXMarketplaceView />
+          {activeRole === 'lender' ? (
+            /* Dedicated Lender Studio Hub UI */
+            <LenderHubView />
+          ) : (
+            /* Dedicated Renter Marketplace UI (OLX layout from screenshot) */
+            <OLXMarketplaceView />
+          )}
         </main>
       )}
 

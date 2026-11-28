@@ -23,7 +23,8 @@ import {
   HelpCircle,
   MessageSquare,
   Percent,
-  Timer
+  Timer,
+  Repeat
 } from 'lucide-react';
 import { useStore } from '../../store/useStore';
 import { ProductCategory, Product } from '../../types';
@@ -271,6 +272,16 @@ export const OLXMarketplaceView: React.FC = () => {
             >
               <RotateCcw className="w-3.5 h-3.5 text-[#171717]" />
               <span>Bookings ({bookings.length})</span>
+            </button>
+
+            {/* Prominent Switch to Lender Mode Button */}
+            <button
+              onClick={() => switchRole('lender')}
+              className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1 bg-[#FFD43B] hover:bg-[#F5C82A] text-[#171717] font-black text-xs uppercase tracking-wider border-2 border-[#171717] brut-shadow-sm transition-all"
+              title="Open Owner & Lender Studio"
+            >
+              <Repeat className="w-3 h-3 stroke-[3]" />
+              <span><span className="hidden sm:inline">Switch to </span>Lender Hub</span>
             </button>
 
             {/* Return to Public Marketing Landing Page */}
