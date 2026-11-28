@@ -1,14 +1,29 @@
 import React from 'react';
 import { ArrowUpRight, ShieldCheck, MapPin, Sparkles, TrendingUp, Zap, Clock } from 'lucide-react';
 import { useStore } from '../store/useStore';
-import { FEATURED_PRODUCTS } from '../data/mockData';
 
 export const Hero: React.FC = () => {
-  const { setSelectedProduct, openListProductModal } = useStore();
+  const { 
+    isAuthenticated, 
+    setCurrentView, 
+    openAuthModal, 
+    openListProductModal 
+  } = useStore();
 
-  const handleProductQuickSelect = (productId: string) => {
-    const item = FEATURED_PRODUCTS.find(p => p.id === productId);
-    if (item) setSelectedProduct(item);
+  const handleExploreClick = () => {
+    if (isAuthenticated) {
+      setCurrentView('marketplace');
+    } else {
+      openAuthModal('login');
+    }
+  };
+
+  const handleStartEarningClick = () => {
+    if (isAuthenticated) {
+      openListProductModal();
+    } else {
+      openAuthModal('signup');
+    }
   };
 
   return (
@@ -54,16 +69,16 @@ export const Hero: React.FC = () => {
 
             {/* Action CTAs */}
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 mb-10">
-              <a
-                href="#explore"
+              <button
+                onClick={handleExploreClick}
                 className="brut-button inline-flex items-center justify-center gap-3 px-8 py-4 bg-[#FFD43B] hover:bg-[#F5C82A] text-[#171717] font-extrabold text-base uppercase tracking-wider border-2 border-[#171717] brut-shadow text-center"
               >
-                <span>Explore Products</span>
+                <span>Enter Marketplace</span>
                 <ArrowUpRight className="w-5 h-5 stroke-[2.5]" />
-              </a>
+              </button>
 
               <button
-                onClick={openListProductModal}
+                onClick={handleStartEarningClick}
                 className="brut-button inline-flex items-center justify-center gap-3 px-8 py-4 bg-[#171717] hover:bg-[#262626] text-[#FFFFFF] font-extrabold text-base uppercase tracking-wider border-2 border-[#171717] shadow-[4px_4px_0px_#777777] text-center"
               >
                 <span>Start Earning</span>
@@ -102,22 +117,22 @@ export const Hero: React.FC = () => {
                 <div className="flex items-center gap-2">
                   <span className="w-3 h-3 bg-[#171717]"></span>
                   <span className="text-xs font-extrabold tracking-widest uppercase text-[#171717]">
-                    Live Rental Gallery
+                    Popular Rental Categories
                   </span>
                 </div>
                 <span className="text-xs font-bold text-[#171717] bg-[#FFD43B] px-2 py-0.5 border border-[#171717]">
-                  Instant Dispatch
+                  P2P Verified
                 </span>
               </div>
 
-              {/* Main Stage Image: Cinema Camera (Canon EOS R6) */}
+              {/* Main Stage Image */}
               <div 
-                onClick={() => handleProductQuickSelect('prod-canon-eos')}
+                onClick={handleExploreClick}
                 className="group relative cursor-pointer overflow-hidden border-2 border-[#171717] bg-[#171717] aspect-[4/3] mb-4"
               >
                 <img
                   src="https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=900&q=80"
-                  alt="Canon Mirrorless Cinema Camera"
+                  alt="Canon Cinema Camera"
                   className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105 opacity-95 group-hover:opacity-100"
                 />
                 
@@ -136,7 +151,7 @@ export const Hero: React.FC = () => {
                 {/* Hover overlay hint */}
                 <div className="absolute inset-0 bg-[#171717]/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
                   <span className="bg-[#FFD43B] text-[#171717] font-black text-xs uppercase px-4 py-2 border-2 border-[#171717] brut-shadow-sm">
-                    View Rental Details
+                    Enter Marketplace to Rent
                   </span>
                 </div>
               </div>
@@ -146,7 +161,7 @@ export const Hero: React.FC = () => {
                 
                 {/* 1. Laptop (MacBook Air) */}
                 <div 
-                  onClick={() => handleProductQuickSelect('prod-macbook-air')}
+                  onClick={handleExploreClick}
                   className="group cursor-pointer border-2 border-[#171717] bg-white p-2 hover:bg-[#FFD43B] transition-colors"
                 >
                   <div className="aspect-square overflow-hidden border border-[#171717] mb-1.5 bg-[#171717]">
@@ -162,7 +177,7 @@ export const Hero: React.FC = () => {
 
                 {/* 2. Gaming Console (PS5) */}
                 <div 
-                  onClick={() => handleProductQuickSelect('prod-ps5')}
+                  onClick={handleExploreClick}
                   className="group cursor-pointer border-2 border-[#171717] bg-white p-2 hover:bg-[#FFD43B] transition-colors"
                 >
                   <div className="aspect-square overflow-hidden border border-[#171717] mb-1.5 bg-[#171717]">
@@ -178,7 +193,7 @@ export const Hero: React.FC = () => {
 
                 {/* 3. Bicycle (Trek Mountain Bike) */}
                 <div 
-                  onClick={() => handleProductQuickSelect('prod-bike')}
+                  onClick={handleExploreClick}
                   className="group cursor-pointer border-2 border-[#171717] bg-white p-2 hover:bg-[#FFD43B] transition-colors"
                 >
                   <div className="aspect-square overflow-hidden border border-[#171717] mb-1.5 bg-[#171717]">
@@ -194,7 +209,7 @@ export const Hero: React.FC = () => {
 
                 {/* 4. Power Tools (DeWalt Cordless Drill) */}
                 <div 
-                  onClick={() => handleProductQuickSelect('prod-drill')}
+                  onClick={handleExploreClick}
                   className="group cursor-pointer border-2 border-[#171717] bg-white p-2 hover:bg-[#FFD43B] transition-colors"
                 >
                   <div className="aspect-square overflow-hidden border border-[#171717] mb-1.5 bg-[#171717]">
